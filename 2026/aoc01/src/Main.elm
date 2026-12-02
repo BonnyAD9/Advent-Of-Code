@@ -41,7 +41,7 @@ view model =
 
 part1 : String -> Int
 part1 d = String.split "\n" d
-    |> List.filterMmap String.toInt
+    |> List.filterMap String.toInt
     |> histogram
     |> Dict.toList
     |> List.sortWith (\(_, a) (_, b) -> compare b a)
@@ -57,7 +57,7 @@ madd1 m = Maybe.Just (1 + Maybe.withDefault 0 m)
 
 part2 : String -> Int
 part2 d = String.split "\n" d
-    |> List.filterMmap String.toInt
+    |> List.filterMap String.toInt
     |> histogram
     |> Dict.toList
     |> List.sortBy Tuple.second
