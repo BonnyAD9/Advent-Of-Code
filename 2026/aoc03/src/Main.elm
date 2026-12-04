@@ -85,4 +85,56 @@ readData s =
         (width, height, res)
 
 part2 : String -> Int
-part2 _ = 0
+part2 i =
+    let
+        (w, h, f) = readData i
+    in
+        totalSquares2 (Vec2 w h) f
+
+type Vec2 = Vec2 Int Int
+
+totalSquares2 : Vec2 -> Array Bool -> Int
+totalSquares2 s f = listRange2d (Vec2 0 0) s
+    |> List.map (\p -> if arrGet2 s f p then squaresForPos2 s f p else 0)
+    |> List.sum
+
+squaresForPos2 : Vec2 -> Array Bool -> Vec2 -> Int
+squaresForPos2 s f p = vecsForPos s p |> List.map (\v -> isSquare2 s f p v |> boolToInt) |> List.sum
+
+listRange2d : Vec2 -> Vec2 -> List Vec2
+listRange2d (Vec2 sx sy) (Vec2 ex ey) = List.range sx ex
+    |> List.concatMap (\x -> List.range sy ey |> List.map (Vec2 x))
+
+vecsForPos : Vec2 -> Vec2 -> List Vec2
+vecsForPos (Vec2 sx sy) (Vec2 px py) =
+    let
+        maxX = min (sx - px) sy
+        maxYForX x = min (sy - py - x) px
+    in
+        List.range 1 (maxX + 1)
+            |> List.concatMap (
+                \x -> List.range 0 (1 + maxYForX x) |> List.map (Vec2 x)
+            )
+
+isSquare2 : Vec2 -> Array Bool -> Vec2 -> Vec2 -> Bool
+isSquare2 s f p v =
+    let
+        tr = vec2Add p v
+        vr = vec2RotR v
+        bl = vec2Add p vr
+        br = vec2Add bl v
+    in
+        arrGet2 s f p && arrGet2 s f tr && arrGet2 s f bl && arrGet2 s f br
+            -- |> (\x -> if x then Debug.log (vec2string p) (vec2string v) |> (\_ -> x) else x)
+
+vec2RotR : Vec2 -> Vec2
+vec2RotR (Vec2 x y) = Vec2 -y x
+
+vec2Add : Vec2 -> Vec2 -> Vec2
+vec2Add (Vec2 ax ay) (Vec2 bx by) = Vec2 (ax + bx) (ay + by)
+
+arrGet2 : Vec2 -> Array Bool -> Vec2 -> Bool
+arrGet2 (Vec2 w _) f (Vec2 x y) = arrGet w f x y
+
+vec2string : Vec2 -> String
+vec2string (Vec2 x y) = "[" ++ String.fromInt x ++ "," ++ String.fromInt y ++ "]"
