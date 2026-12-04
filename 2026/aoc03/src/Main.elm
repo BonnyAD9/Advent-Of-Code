@@ -70,7 +70,9 @@ isSquare w f l x x2 = arrGet w f x l
     && arrGet w f x2 (l + x2 - x)
 
 arrGet : Int -> Array Bool -> Int -> Int -> Bool
-arrGet w f x y = Array.get (w * y + x) f |> Maybe.withDefault False
+arrGet w f x y = if x >= w
+    then False
+    else Array.get (w * y + x) f |> Maybe.withDefault False
 
 readData : String -> (Int, Int, Array Bool)
 readData s =
@@ -108,12 +110,12 @@ listRange2d (Vec2 sx sy) (Vec2 ex ey) = List.range sx ex
 vecsForPos : Vec2 -> Vec2 -> List Vec2
 vecsForPos (Vec2 sx sy) (Vec2 px py) =
     let
-        maxX = min (sx - px) sy
-        maxYForX x = min (sy - py - x) px
+        maxX = min (sx - px) (sy - py) |> max 0
+        maxYForX x = min px (sy - py - x)
     in
-        List.range 1 (maxX + 1)
+        List.range 1 maxX
             |> List.concatMap (
-                \x -> List.range 0 (1 + maxYForX x) |> List.map (Vec2 x)
+                \x -> List.range 0 (maxYForX x) |> List.map (Vec2 x)
             )
 
 isSquare2 : Vec2 -> Array Bool -> Vec2 -> Vec2 -> Bool
@@ -125,7 +127,6 @@ isSquare2 s f p v =
         br = vec2Add bl v
     in
         arrGet2 s f p && arrGet2 s f tr && arrGet2 s f bl && arrGet2 s f br
-            -- |> (\x -> if x then Debug.log (vec2string p) (vec2string v) |> (\_ -> x) else x)
 
 vec2RotR : Vec2 -> Vec2
 vec2RotR (Vec2 x y) = Vec2 -y x
@@ -135,6 +136,3 @@ vec2Add (Vec2 ax ay) (Vec2 bx by) = Vec2 (ax + bx) (ay + by)
 
 arrGet2 : Vec2 -> Array Bool -> Vec2 -> Bool
 arrGet2 (Vec2 w _) f (Vec2 x y) = arrGet w f x y
-
-vec2string : Vec2 -> String
-vec2string (Vec2 x y) = "[" ++ String.fromInt x ++ "," ++ String.fromInt y ++ "]"
