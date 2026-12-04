@@ -101,7 +101,9 @@ totalSquares2 s f = listRange2d (Vec2 0 0) s
     |> List.sum
 
 squaresForPos2 : Vec2 -> Array Bool -> Vec2 -> Int
-squaresForPos2 s f p = vecsForPos s p |> List.map (\v -> isSquare2 s f p v |> boolToInt) |> List.sum
+squaresForPos2 s f p = vecsForPos s p
+    |> List.map (\v -> isSquare2 s f p v |> boolToInt)
+    |> List.sum
 
 listRange2d : Vec2 -> Vec2 -> List Vec2
 listRange2d (Vec2 sx sy) (Vec2 ex ey) = List.range sx ex
